@@ -1,0 +1,6 @@
+{
+  "name": "Icon Library",
+  "filename": "ha-icon-library.js",
+  "render_readme": true,
+  "homeassistant": "2026.12.0"
+}
