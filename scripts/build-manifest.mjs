@@ -6,6 +6,7 @@
 // Usage:
 //   node scripts/build-manifest.mjs [--csv <path> | --url <url>] [--out dist/manifest.json]
 //                                   [--snapshot YYYY-MM-DD] [--svg-dir <dir>] [--svg-out dist/svg-index.json]
+//                                   [--no-manifest]   # only (re)build svg-index.json, skip manifest
 //
 // Manifest format (kept small; category/brand are index references):
 //   {
@@ -48,6 +49,7 @@ function parseArgs(argv) {
     else if (name === "snapshot") args.snapshot = value;
     else if (name === "svg-dir") args.svgDir = value;
     else if (name === "svg-out") args.svgOut = value;
+    else if (name === "no-manifest") args.noManifest = true;
     else throw new Error(`Unknown option: ${key}`);
   }
   return args;
@@ -194,6 +196,15 @@ export async function buildSvgIndex(svgDir, { snapshot } = {}) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.noManifest) {
+    if (!args.svgDir || args.svgDir === true) throw new Error("--no-manifest requires --svg-dir <dir>");
+    const index = await buildSvgIndex(path.resolve(args.svgDir), { snapshot: args.snapshot });
+    const svgOut = path.resolve(args.svgOut);
+    await mkdir(path.dirname(svgOut), { recursive: true });
+    await writeFile(svgOut, JSON.stringify(index), "utf8");
+    console.log(`✓ svg-index written: ${svgOut} (${index.models.length} SVG models, version ${index.version})`);
+    return;
+  }
   let csvText;
   if (args.csv) {
     csvText = await readFile(path.resolve(args.csv), "utf8");

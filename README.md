@@ -122,6 +122,19 @@ svg-index.json            # 可选：列出有 SVG 的键（没有则 auto 模�
 manifest.json             # 由本插件脚本从 00_总清单.csv 生成，放在图标仓库根目录
 ```
 
+> **SVG 图标源文件放哪里？** 放在**图标仓库的 `svg/` 目录**（`kylin7226/mijia-product-icons/svg/`，与 `全部示例样图/` 并列，已在图标仓库建好，含说明 `svg/README.md` 与空的 `svg-index.json`），不要放进本插件仓库：插件仓库的 `dist/icons/icon-*.js` 是从样图描摹出的单色剪影分块（供原生 `pk:` 图标集使用），而彩色/多 path 的 SVG 源文件属于图标源数据，和 PNG 样图放在一起。文件名与 PNG 同名：`svg/<键>.svg` ↔ `全部示例样图/<键>.png`。
+
+- 新增 SVG 后重建 `svg-index.json`（只更新索引，不动 manifest）：
+
+```bash
+node scripts/build-manifest.mjs --no-manifest \
+  --svg-dir /path/to/mijia-product-icons/svg \
+  --svg-out /path/to/mijia-product-icons/svg-index.json \
+  --snapshot 2026-12-20
+```
+
+  提交 `svg/*.svg` 与 `svg-index.json` 后，卡片/面板的 `svg_mode: auto` 会对索引里的型号优先请求 SVG（404 自动回落 PNG），其余型号仍直接走 PNG。当前 `svg/` 为空、`models: []`，所以全部走 PNG。
+
 - 生成/更新名称清单：
 
 ```bash
